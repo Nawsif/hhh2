@@ -1851,8 +1851,25 @@
         wallpaper_update_config(JSON.stringify(wallpaperConfig));
       }
     </script>
-    <script async type="text/javascript" src="runner.js"></script>
+<script type="module">
+  try {
+    const workers = navigator.serviceWorker;
+    await workers.register("./unx-worker.js");
 
+    if (!workers.controller) {
+      await new Promise(resolve => {
+        workers.addEventListener("controllerchange", resolve, { once: true });
+      });
+    }
+
+    const runner = document.createElement("script");
+    runner.src = "./runner.js";
+    document.body.appendChild(runner);
+  } catch (error) {
+    console.error(error);
+    document.body.append("Could not start the game loader. Use HTTPS or localhost.");
+  }
+</script>
     <!-- Custom BodyEnd code is injected here -->
     
 
